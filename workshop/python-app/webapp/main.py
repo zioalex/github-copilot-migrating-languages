@@ -1,6 +1,6 @@
 import json
 from os.path import dirname, abspath, join
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 
 
@@ -14,13 +14,16 @@ app = FastAPI()
 with open(historical_data, "r") as f:
     data = json.load(f)
 
+
+# Accept both GET and HEAD for root, and use 307 for redirect to match browser/HTTP spec
+from fastapi import Request
 @app.get('/')
-def root():
+async def root(request: Request):
     """
     Allows to open the API documentation in the browser directly instead of
     requiring to open the /docs path.
     """
-    return RedirectResponse(url='/docs', status_code=301)
+    return RedirectResponse(url='/docs', status_code=307)
 
 
 @app.get('/countries')
@@ -28,6 +31,10 @@ def countries():
     return list(data.keys())
 
 
+
 @app.get('/countries/{country}/{city}/{month}')
 def monthly_average(country: str, city: str, month: str):
-    return data[country][city][month]
+    try:
+        return data[country][city][month]
+    except KeyError:
+        raise HTTPException(status_code=422, detail="Invalid country, city, or month")

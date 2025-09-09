@@ -1,0 +1,9 @@
+[package]
+name = "rust-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"         # The web server framework (like FastAPI for Rust)
+serde = { version = "1.0", features = ["derive"] }  # For working with JSON
+serde_json = "1.0"      # For reading/writing JSON files
